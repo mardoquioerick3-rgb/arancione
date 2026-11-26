@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARANCIONE // Phone Fixed</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #120803;
+      color: #FFF4ED;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #170A04; border-bottom: 1px solid #4A220E;
+      padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 20px; font-weight: 800; color: #FF7B00; }
+    .sub { font-size: 11px; color: #D6A88E; }
+    button {
+      border: none; border-radius: 10px; padding: 9px 12px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+      color: #FFF4ED; background: #2B1409;
+    }
+    button.primary { background: #FF6B00; color: #FFFFFF; }
+    .nav {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px;
+      background: #120803; border-bottom: 1px solid #4A220E;
+    }
+    .tab-btn {
+      flex: 0 0 auto; border-radius: 999px; padding: 7px 12px;
+      font-size: 12px; background: #1F0E06; color: #D6A88E; border: 1px solid #4A220E;
+    }
+    .tab-btn.active { background: #FF6B00; color: #FFFFFF; border-color: #FF6B00; }
+    main { max-width: 760px; margin: 0 auto; padding: 12px 14px; }
+    .card {
+      background: #1F0E06; border: 1px solid #4A220E;
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    select, input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #4A220E; background: #2B1409; color: #FFF4ED;
+      font-size: 14px; margin-top: 4px; margin-bottom: 10px;
+    }
+    input[type="range"] { width: 100%; accent-color: #FF6B00; margin: 6px 0 12px; }
+    canvas {
+      width: 100%; display: block; border-radius: 12px;
+      border: 1px solid #4A220E; background: #150702; touch-action: none;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .swatch {
+      background: #1F0E06; border: 1px solid #4A220E;
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+    }
+    .swatch-top { height: 54px; }
+    .swatch-body { padding: 8px 10px; }
+    .hex { font-family: monospace; font-size: 12px; font-weight: 700; color: #FF9E44; }
+    .reflex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .reflex-btn {
+      height: 112px; border-radius: 14px; border: 2px solid #4A220E;
+      display: flex; align-items: center; justify-content: center;
+      font-family: monospace; font-weight: 800; font-size: 15px; color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.75); cursor: pointer;
+    }
+    .toast {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: #1D0D05; border-top: 1px solid #4A220E;
+      padding: 10px 14px; font-size: 12px; font-family: monospace; color: #FF9E44;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">ARANCIONE</div>
+      <div class="sub">Phone Edition (Fixed)</div>
+    </div>
+    <button class="primary" onclick="surprise()">Surprise!</button>
+  </header>
+
+  <nav class="nav" id="nav">
+    <button class="tab-btn active" data-tab="jokes">Jokes</button>
+    <button class="tab-btn" data-tab="sunset">Sunset</button>
+    <button class="tab-btn" data-tab="calm">Calm</button>
+    <button class="tab-btn" data-tab="catcher">Ember Game</button>
+    <button class="tab-btn" data-tab="reflex">Reflex</button>
+    <button class="tab-btn" data-tab="lab">Lab</button>
+    <button class="tab-btn" data-tab="swatches">Swatches</button>
+  </nav>
+
+  <main>
+    <section id="tab-jokes">
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <select id="jokeCat" style="width:auto;margin:0;" onchange="newJoke()">
+            <option value="All">All Vibes</option>
+            <option value="Sunset">Orange & Sunset</option>
+            <option value="Wholesome">Wholesome</option>
+            <option value="Taglish">Taglish</option>
+            <option value="Custom">Custom</option>
+          </select>
+          <button class="primary" onclick="newJoke()">New Joke</button>
+        </div>
+        <div id="jSetup" style="font-size:18px;font-weight:800;margin-bottom:8px;"></div>
+        <div id="jPunch" style="font-size:15px;color:#FFAD7A;margin-bottom:14px;"></div>
+        <div class="row">
+          <button onclick="togglePunch()">Hide / Show</button>
+          <button onclick="remixJoke()">Remix</button>
+          <button onclick="showHype()">Hype</button>
+          <button onclick="copyJoke()">Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;color:#FF9E44;margin-bottom:4px;">Add Custom Joke</div>
+        <input id="inSetup" type="text" placeholder="Setup..." />
+        <input id="inPunch" type="text" placeholder="Punchline..." />
+        <button class="primary" onclick="saveJoke()">Save Joke</button>
+      </div>
+    </section>
+
+    <section id="tab-sunset" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <button class="primary" onclick="randomSunset()">New Sunset</button>
+          <button onclick="presetSunset(0)">Golden</button>
+          <button onclick="presetSunset(1)">Fiery</button>
+          <button onclick="presetSunset(2)">Amber</button>
+          <button onclick="presetSunset(3)">Rust</button>
+        </div>
+        <div class="sub">Orange Shift: <span id="shiftNum">0</span></div>
+        <input id="shiftRange" type="range" min="-12" max="15" value="0" oninput="drawSunset()" />
+        <canvas id="sunsetCanvas" height="240" onclick="tapSparks(event)"></canvas>
+        <div id="sunsetSwatches" class="grid" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-calm" class="hidden">
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <span id="breathLabel" style="font-weight:700;color:#FF9E44;">Breathe in slowly...</span>
+          <button class="primary" onclick="newNote()">New Note</button>
+        </div>
+        <canvas id="calmCanvas" height="210"></canvas>
+        <div id="noteText" style="margin-top:12px;font-size:14px;line-height:1.5;"></div>
+      </div>
+    </section>
+
+    <section id="tab-catcher" class="hidden">
+      <div class="card">
+        <div class="between" style="margin-bottom:6px;">
+          <div id="cHud" class="hex">Score: 0 | Lives: 3 | Best: 0</div>
+          <button class="primary" onclick="startCatcher()">Restart</button>
+        </div>
+        <div class="sub" style="margin-bottom:8px;">Touch/drag left or right. Catch orange/gold, avoid X coal!</div>
+        <canvas id="catcherCanvas" height="320"></canvas>
+      </div>
+    </section>
+
+    <section id="tab-reflex" class="hidden">
+      <div class="card">
+        <div class="between">
+          <div id="rHud" class="hex">Score: 0 | Streak: 0</div>
+          <button class="primary" onclick="startReflex()">New Round</button>
+        </div>
+        <div id="rPrompt" style="font-size:18px;font-weight:800;margin-top:10px;"></div>
+        <div id="rTimer" class="hex" style="margin-top:4px;">Time: 100%</div>
+        <div id="rGrid" class="reflex-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-lab" class="hidden">
+      <div class="card">
+        <div id="labBox" style="height:90px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:12px;" onclick="copyVal(this.textContent, 'Lab Orange')"></div>
+        <div class="sub">Hue: <span id="hVal">25</span></div>
+        <input id="hRange" type="range" min="10" max="45" value="25" oninput="updateLab()" />
+        <div class="sub">Saturation: <span id="sVal">100</span>%</div>
+        <input id="sRange" type="range" min="25" max="100" value="100" oninput="updateLab()" />
+        <div class="sub">Lightness: <span id="lVal">50</span>%</div>
+        <input id="lRange" type="range" min="22" max="82" value="50" oninput="updateLab()" />
+        <div class="row">
+          <button class="primary" onclick="copyVal(document.getElementById('labBox').textContent, 'Lab Orange')">Copy HEX</button>
+          <button onclick="randomLab()">Dice Roll</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-swatches" class="hidden">
+      <div id="allSwatches" class="grid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Ready — tap any shade or button to test!</div>
+
+  <script>
+    const SHADES = [
+      ["Electric Tangerine", "#FF6B00", "Bold creative energy"],
+      ["Golden Amber", "#FFAA00", "Warm sunset glow"],
+      ["Burnt Terracotta", "#CC4E1C", "Earthy & grounded"],
+      ["Vermilion Flame", "#FF3D00", "Fiery red-orange"],
+      ["Soft Apricot", "#FFAD7A", "Cozy gentle warmth"],
+      ["Rust Ochre", "#9E360E", "Deep autumn rust"],
+      ["Marigold Glow", "#FF8800", "Bright sunny orange"],
+      ["Copper Ember", "#D95D24", "Sleek copper warmth"],
+      ["International Orange", "#FF4F00", "Iconic bridge shade"],
+      ["Honey Persimmon", "#F28500", "Rich sweet-bold orange"]
+    ];
+
+    const PRESETS = [
+      { hue: 30, sun: 0.62, seed: 0.7 },
+      { hue: 14, sun: 0.70, seed: 2.1 },
+      { hue: 37, sun: 0.54, seed: 3.8 },
+      { hue: 20, sun: 0.66, seed: 5.2 }
+    ];
+
+    const JOKES = {
+      Sunset: [
+        ["Why did the Golden Gate Bridge wear orange?", "So it stays bold even when fog tries to ruin the vibe!"],
+        ["What do you call an orange shade that never panics?", "A calm-ember!"],
+        ["Why did the sunset go to therapy?", "Too many unresolved dusk feelings and a quiet horizon."]
+      ],
+      Wholesome: [
+        ["Why was the sun so good at making friends?", "Always brings warm energy without hogging the spotlight!"],
+        ["What is a sunset's favorite music?", "Lo-fi dusk beats."]
+      ],
+      Taglish: [
+        ["Bakit hindi na-sstress ang sunset?", "Kasi kahit pagod buong araw, maganda pa rin pag-uwi!"],
+        ["Anong sabi ng soft apricot sa overthinker?", "\"Hinga muna, mamaya mo na i-solve ang universe.\""]
+      ]
+    };
+
+    const SETUPS = ["Why did the sunset bring a notebook?", "What happens when terracotta meets a sleepy afternoon?", "Why was the horizon smiling?"];
+    const PUNCHES = ["To save all the warm colors before night!", "Instant cozy mode!", "Clocked out for the day!"];
+    const HYPES = ["Main character energy powered by #FF6B00.", "Warm golden hour beats dull gray every time.", "Even at 5% battery, your orange vibe stays strong."];
+    const NOTES = ["Take a slow breath right now. You don't have to solve everything tonight.", "Unclench your jaw and drop your shoulders a little.", "Moving slowly is still moving forward."];
+
+    let activeTab = "jokes";
+    let timerId = null;
+    let showPunch = true;
+    let curSetup = "", curPunch = "";
+    let customJokes = [];
+    let curPreset = { ...PRESETS[0] };
+    let sparks = [];
+    let breath = 0;
+
+    let cx = 150, cScore = 0, cBest = 0, cLives = 3, cActive = false, embers = [], spawnTimer = 0;
+    let rScore = 0, rStreak = 0, rTime = 100, rTarget = null, rActive = false;
+
+    function toast(msg) {
+      document.getElementById("toast").textContent = msg;
+    }
+
+    function copyVal(val, label = "HEX") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      } catch (err) {}
+      toast("Copied " + label + ": " + val);
+    }
+
+    function hslHex(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      s /= 100; l /= 100;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else [r, g, b] = [c, 0, x];
+      const hx = v => Math.round((v + m) * 255).toString(16).padStart(2, "0").toUpperCase();
+      return "#" + hx(r) + hx(g) + hx(b);
+    }
+
+    function sizeCanvas(canvas, cssHeight) {
+      const parentW = canvas.parentElement ? canvas.parentElement.clientWidth - 28 : 320;
+      canvas.width = Math.max(260, parentW);
+      canvas.height = cssHeight;
+    }
+
+    document.getElementById("nav").addEventListener("click", e => {
+      const btn = e.target.closest("[data-tab]");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    function switchTab(tab) {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      cActive = false;
+      rActive = false;
+      activeTab = tab;
+
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + tab));
+
+      if (tab === "sunset") drawSunset();
+      if (tab === "calm") startCalm();
+      if (tab === "catcher") startCatcher();
+      if (tab === "reflex") startReflex();
+      if (tab === "lab") updateLab();
+      if (tab === "swatches") renderSwatches();
+    }
+
+    function surprise() {
+      const pick = ["jokes", "sunset", "catcher", "hype"][Math.floor(Math.random() * 4)];
+      if (pick === "hype") showHype();
+      else {
+        switchTab(pick);
+        if (pick === "jokes") newJoke();
+        if (pick === "sunset") randomSunset();
+      }
+    }
+
+    function jokePool() {
+      const cat = document.getElementById("jokeCat").value;
+      if (cat === "Custom") return customJokes;
+      if (JOKES[cat]) return JOKES[cat];
+      return [...JOKES.Sunset, ...JOKES.Wholesome, ...JOKES.Taglish, ...customJokes];
+    }
+
+    function newJoke() {
+      const pool = jokePool();
+      if (!pool.length) {
+        curSetup = "No custom jokes yet!";
+        curPunch = "Add one in the card below.";
+      } else {
+        const item = pool[Math.floor(Math.random() * pool.length)];
+        curSetup = item[0];
+        curPunch = item[1];
+      }
+      renderJoke();
+    }
+
+    function remixJoke() {
+      curSetup = SETUPS[Math.floor(Math.random() * SETUPS.length)];
+      curPunch = PUNCHES[Math.floor(Math.random() * PUNCHES.length)];
+      showPunch = true;
+      renderJoke();
+    }
+
+    function togglePunch() {
+      showPunch = !showPunch;
+      renderJoke();
+    }
+
+    function renderJoke() {
+      document.getElementById("jSetup").textContent = curSetup;
+      document.getElementById("jPunch").textContent = showPunch ? "-> " + curPunch : "(Hidden — tap Hide / Show)";
+    }
+
+    function saveJoke() {
+      const s = document.getElementById("inSetup").value.trim();
+      const p = document.getElementById("inPunch").value.trim();
+      if (!s || !p) return toast("Type both setup and punchline!");
+      customJokes.push([s, p]);
+      document.getElementById("inSetup").value = "";
+      document.getElementById("inPunch").value = "";
+      curSetup = s; curPunch = p; showPunch = true;
+      renderJoke();
+      toast("Saved your joke!");
+    }
+
+    function copyJoke() {
+      copyVal(curSetup + " - " + curPunch, "Joke");
+    }
+
+    function showHype() {
+      toast(HYPES[Math.floor(Math.random() * HYPES.length)]);
+    }
+
+    function presetSunset(i) {
+      curPreset = { ...PRESETS[i] };
+      drawSunset();
+    }
+
+    function randomSunset() {
+      curPreset = { hue: 12 + Math.random() * 26, sun: 0.52 + Math.random() * 0.2, seed: Math.random() * 6 };
+      document.getElementById("shiftRange").value = Math.round(-6 + Math.random() * 14);
+      drawSunset();
+    }
+
+    function tapSparks(e) {
+      const canvas = document.getElementById("sunsetCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      for (let i = 0; i < 10; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 1 + Math.random() * 4;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 14 });
+      }
+      drawSunset();
+    }
+
+    function drawSunset() {
+      const canvas = document.getElementById("sunsetCanvas");
+      sizeCanvas(canvas, 240);
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const shift = Number(document.getElementById("shiftRange").value);
+      document.getElementById("shiftNum").textContent = shift;
+      const hue = Math.max(5, Math.min(48, curPreset.hue + shift));
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h * 0.82);
+      grad.addColorStop(0, hslHex(hue - 10, 85, 16));
+      grad.addColorStop(0.5, hslHex(hue, 92, 46));
+      grad.addColorStop(1, hslHex(hue + 8, 95, 64));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h * 0.82);
+
+      const sunX = w * 0.5, sunY = h * curPreset.sun, sunR = Math.min(w, h) * 0.14;
+      ctx.fillStyle = hslHex(hue + 6, 95, 62);
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 1.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hslHex(hue + 12, 100, 82);
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#120703";
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 24) {
+        ctx.lineTo(x, h * 0.78 - Math.abs(Math.sin(x * 0.012 + curPreset.seed) * 18));
+      }
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+      sparks = sparks.filter(sp => sp.life > 0);
+      sparks.forEach(sp => {
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.25; sp.life--;
+        ctx.fillStyle = "#FFD166";
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(2, sp.life * 0.3), 0, Math.PI * 2); ctx.fill();
+      });
+
+      const pal = [
+        ["Sky", hslHex(hue - 10, 85, 16)],
+        ["Dusk", hslHex(hue, 92, 46)],
+        ["Glow", hslHex(hue + 8, 95, 64)],
+        ["Sun", hslHex(hue + 12, 100, 82)]
+      ];
+      document.getElementById("sunsetSwatches").innerHTML = pal.map(([n, hx]) =>
+        '<div class="swatch" onclick="copyVal(\'' + hx + '\', \'' + n + '\')">' +
+          '<div class="swatch-top" style="background:' + hx + '"></div>' +
+          '<div class="swatch-body"><div>' + n + '</div><div class="hex">' + hx + '</div></div>' +
+        '</div>'
+      ).join("");
+    }
+
+    function newNote() {
+      document.getElementById("noteText").textContent = NOTES[Math.floor(Math.random() * NOTES.length)];
+    }
+
+    function startCalm() {
+      newNote();
+      const canvas = document.getElementById("calmCanvas");
+      sizeCanvas(canvas, 210);
+      const ctx = canvas.getContext("2d");
+      timerId = setInterval(() => {
+        if (activeTab !== "calm") return;
+        breath = (breath + 0.04) % (Math.PI * 2);
+        const wave = (Math.sin(breath - Math.PI / 2) + 1) * 0.5;
+        document.getElementById("breathLabel").textContent =
+          wave < 0.45 ? "Breathe in slowly..." : (wave < 0.62 ? "Hold gently..." : "Let it out softly...");
+
+        ctx.fillStyle = "#1B0C06";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const r = 34 * (0.88 + wave * 0.28);
+        ctx.fillStyle = "rgba(255, 136, 0, 0.25)";
+        ctx.beginPath(); ctx.arc(canvas.width * 0.5, canvas.height * 0.55, r * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFAD7A";
+        ctx.beginPath(); ctx.arc(canvas.width * 0.5, canvas.height * 0.55, r, 0, Math.PI * 2); ctx.fill();
+      }, 40);
+    }
+
+    function startCatcher() {
+      const canvas = document.getElementById("catcherCanvas");
+      sizeCanvas(canvas, 320);
+      cx = canvas.width * 0.5;
+      cScore = 0; cLives = 3; embers = []; spawnTimer = 0; cActive = true;
+      updateCatcherHud();
+
+      const setPos = clientX => {
+        const rect = canvas.getBoundingClientRect();
+        cx = Math.max(44, Math.min(canvas.width - 44, (clientX - rect.left) * (canvas.width / rect.width)));
+      };
+
+      canvas.ontouchstart = e => { if (e.touches[0]) setPos(e.touches[0].clientX); };
+      canvas.ontouchmove = e => { if (e.touches[0]) { e.preventDefault(); setPos(e.touches[0].clientX); } };
+      canvas.onmousedown = e => setPos(e.clientX);
+      canvas.onmousemove = e => { if (e.buttons) setPos(e.clientX); };
+
+      const ctx = canvas.getContext("2d");
+      timerId = setInterval(() => {
+        if (activeTab !== "catcher") return;
+        ctx.fillStyle = "#180803";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (cActive) {
+          if (--spawnTimer <= 0) {
+            const rnd = Math.random();
+            const kind = rnd < 0.18 ? "coal" : (rnd < 0.4 ? "gold" : "orange");
+            embers.push({ x: 24 + Math.random() * (canvas.width - 48), y: 12, vy: 2.8 + Math.random() * 2.2, kind });
+            spawnTimer = 24;
+          }
+          const cy = canvas.height - 28;
+          embers = embers.filter(em => {
+            em.y += em.vy;
+            if (Math.abs(em.x - cx) < 54 && Math.abs(em.y - cy) < 16) {
+              if (em.kind === "coal") {
+                cLives--; toast("Cold coal! -1 life");
+                if (cLives <= 0) cActive = false;
+              } else {
+                cScore += em.kind === "gold" ? 25 : 10;
+                cBest = Math.max(cBest, cScore);
+              }
+              updateCatcherHud();
+              return false;
+            }
+            if (em.y > canvas.height - 8) {
+              if (em.kind !== "coal") {
+                cLives--;
+                if (cLives <= 0) cActive = false;
+                updateCatcherHud();
+              }
+              return false;
+            }
+            return true;
+          });
+
+          embers.forEach(em => {
+            ctx.beginPath(); ctx.arc(em.x, em.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = em.kind === "coal" ? "#26292E" : (em.kind === "gold" ? "#FFD166" : "#FF6B00");
+            ctx.fill();
+            if (em.kind === "coal") {
+              ctx.fillStyle = "#FF6B6B"; ctx.font = "bold 10px monospace";
+              ctx.fillText("X", em.x - 3, em.y + 3);
+            }
+          });
+
+          ctx.fillStyle = "#FF8800";
+          ctx.fillRect(cx - 44, cy - 7, 88, 14);
+        } else {
+          ctx.fillStyle = "#FFF4ED"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("Game Over — Score: " + cScore, canvas.width / 2, canvas.height / 2);
+          ctx.textAlign = "start";
+        }
+      }, 25);
+    }
+
+    function updateCatcherHud() {
+      document.getElementById("cHud").textContent = "Score: " + cScore + " | Lives: " + cLives + " | Best: " + cBest;
+    }
+
+    function startReflex() {
+      rScore = 0; rStreak = 0; rActive = true;
+      nextReflex();
+      timerId = setInterval(() => {
+        if (activeTab !== "reflex" || !rActive) return;
+        rTime -= 1.8;
+        if (rTime <= 0) { rStreak = 0; nextReflex(); }
+        document.getElementById("rTimer").textContent = "Time: " + Math.max(0, Math.round(rTime)) + "%";
+      }, 60);
+    }
+
+    function nextReflex() {
+      rTime = 100;
+      const opts = [...SHADES].sort(() => Math.random() - 0.5).slice(0, 4);
+      rTarget = opts[Math.floor(Math.random() * 4)];
+      document.getElementById("rPrompt").textContent = "Tap: " + rTarget[0];
+      document.getElementById("rHud").textContent = "Score: " + rScore + " | Streak: " + rStreak;
+      document.getElementById("rGrid").innerHTML = opts.map(item =>
+        '<div class="reflex-btn" style="background:' + item[1] + '" onclick="pickReflex(\'' + item[0] + '\')">' + item[1] + '</div>'
+      ).join("");
+    }
+
+    function pickReflex(name) {
+      if (!rActive) return;
+      if (name === rTarget[0]) {
+        rStreak++; rScore += 15 + rStreak * 5;
+        toast("Nice! " + name);
+      } else {
+        rStreak = 0;
+        toast("Was " + rTarget[0] + " (" + rTarget[1] + ")");
+      }
+      nextReflex();
+    }
+
+    function updateLab() {
+      const h = Number(document.getElementById("hRange").value);
+      const s = Number(document.getElementById("sRange").value);
+      const l = Number(document.getElementById("lRange").value);
+      document.getElementById("hVal").textContent = h;
+      document.getElementById("sVal").textContent = s;
+      document.getElementById("lVal").textContent = l;
+      const hx = hslHex(h, s, l);
+      const box = document.getElementById("labBox");
+      box.style.background = hx;
+      box.style.color = l > 64 ? "#120803" : "#FFFFFF";
+      box.textContent = hx;
+    }
+
+    function randomLab() {
+      document.getElementById("hRange").value = Math.round(12 + Math.random() * 30);
+      document.getElementById("sRange").value = Math.round(55 + Math.random() * 45);
+      document.getElementById("lRange").value = Math.round(32 + Math.random() * 40);
+      updateLab();
+    }
+
+    function renderSwatches() {
+      document.getElementById("allSwatches").innerHTML = SHADES.map(item =>
+        '<div class="swatch" onclick="copyVal(\'' + item[1] + '\', \'' + item[0] + '\')">' +
+          '<div class="swatch-top" style="background:' + item[1] + '"></div>' +
+          '<div class="swatch-body">' +
+            '<div style="font-weight:700;font-size:13px">' + item[0] + '</div>' +
+            '<div class="hex">' + item[1] + '</div>' +
+            '<div class="sub">' + item[2] + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join("");
+    }
+
+    newJoke();
+  </script>
+</body>
+</html>
